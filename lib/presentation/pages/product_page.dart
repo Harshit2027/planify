@@ -14,6 +14,7 @@ class ProductPage extends StatefulWidget {
 
 class _ProductPageState extends State<ProductPage> {
   final ScrollController _scrollController = ScrollController();
+  final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
@@ -30,9 +31,18 @@ class _ProductPageState extends State<ProductPage> {
   }
 
   @override
+  void dispose() {
+    super.dispose();
+    _scrollController.dispose();
+    _searchController.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return BlocBuilder<ProductBloc, ProductState>(
-      builder: (context, state) => Scaffold(
+      builder: (context, state) {
+        final isSearching = state.filteredProductList.isNotEmpty;
+        return Scaffold(
         extendBody: true,
         appBar: AppBar(title: Text('Products')),
         body: SafeArea(
@@ -43,21 +53,43 @@ class _ProductPageState extends State<ProductPage> {
                 if (state.isLoading && !state.isLoadMore) ...[
                   Center(child: CircularProgressIndicator()),
                 ] else ...[
-                  GridView.builder(
-                    padding: EdgeInsetsGeometry.all(16),
-                    itemCount: state.productList.length,
-                    controller: _scrollController,
-                    shrinkWrap: true,
-                    scrollDirection: .vertical,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 16,
-                      mainAxisSpacing: 16,
-                      childAspectRatio: 0.55,
-                    ),
-                    itemBuilder: (context, index) {
-                      return ProductCard(productModel: state.productList[index]);
-                    },
+                  Column(
+                    children: [
+                      Padding(
+                        padding: EdgeInsetsGeometry.symmetric(horizontal: 16),
+                        child: TextFormField(
+                          controller: _searchController,
+                          decoration: InputDecoration(
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(4)),
+                            hintText: 'Search Product',
+                            labelText: 'Search Product',
+                          ),
+                          onChanged: (value) => context.read<ProductBloc>().add(SearchEvent(searchedProduct: value)),
+                          onTapOutside: (event) => FocusScope.of(context).unfocus(),
+                        ),
+                      ),
+                      SizedBox(height: 16),
+                      Expanded(
+                        child: GridView.builder(
+                          padding: EdgeInsetsGeometry.all(16),
+                          itemCount: isSearching ? state.filteredProductList.length : state.productList.length,
+                          controller: _scrollController,
+                          shrinkWrap: true,
+                          scrollDirection: .vertical,
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            crossAxisSpacing: 16,
+                            mainAxisSpacing: 16,
+                            childAspectRatio: 0.55,
+                          ),
+                          itemBuilder: (context, index) {
+                            return ProductCard(
+                              productModel: isSearching ? state.filteredProductList[index] : state.productList[index],
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ],
                 if (state.isLoadMore && !state.hasReachedMax) ...[
@@ -80,7 +112,8 @@ class _ProductPageState extends State<ProductPage> {
             ),
           ),
         ),
-      ),
+      );
+      },
     );
   }
 }

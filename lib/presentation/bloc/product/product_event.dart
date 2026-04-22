@@ -8,3 +8,8 @@ class LoadProductEvent extends ProductEvent{
 }
 
 class RefreshEvent extends ProductEvent{}
+
+class SearchEvent extends ProductEvent{
+  final String searchedProduct;
+  SearchEvent({required this.searchedProduct});
+}

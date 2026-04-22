@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
@@ -13,6 +15,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   ProductBloc(super.initialState) {
     on<LoadProductEvent>(_onLoadProduct);
     on<RefreshEvent>(_onRefresh);
+    on<SearchEvent>(_onSearch);
   }
 
   Future<void> _onLoadProduct(LoadProductEvent event, Emitter<ProductState> emit) async {
@@ -51,5 +54,15 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     // same as
     emit(const ProductState());
     add(LoadProductEvent());
+  }
+
+  FutureOr<void> _onSearch(SearchEvent event, Emitter<ProductState> emit) {
+    var originalList = List<ProductModel>.from(state.productList);
+    var filterList = originalList.where((element) {
+      final title = element.title?.toLowerCase() ?? '';
+      final query = event.searchedProduct.toLowerCase();
+      return title.contains(query);
+    }).toList();
+    emit(state.copyWith(filteredProductList: (event.searchedProduct.isEmpty) ? [] : filterList));
   }
 }
