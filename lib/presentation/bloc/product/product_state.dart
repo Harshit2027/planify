@@ -1,14 +1,27 @@
 part of 'product_bloc.dart';
 
 class ProductState extends Equatable {
-  final ProductModel? productModel;
+  final List<ProductModel> productList;
+  final bool isLoadMore;
+  final bool hasReachedMax;
+  final bool isLoading;
 
-  const ProductState({this.productModel});
+  const ProductState({this.productList=const<ProductModel>[],this.isLoadMore=false,this.hasReachedMax=false,this.isLoading=false});
 
   @override
-  List<Object?> get props => [productModel];
+  List<Object?> get props => [productList,isLoadMore,hasReachedMax,isLoading];
 
-  ProductState copyWith({ProductModel? productModel}) {
-    return ProductState(productModel: productModel ?? this.productModel);
+  ProductState copyWith({
+    List<ProductModel>? productList,
+    bool? isLoadMore,
+    bool? hasReachedMax,
+    bool? isLoading,
+  }) {
+    return ProductState(
+      productList: productList ?? this.productList,
+      isLoadMore: isLoadMore ?? this.isLoadMore,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoading: isLoading ?? this.isLoading,
+    );
   }
 }

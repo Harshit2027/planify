@@ -14,7 +14,7 @@ Future<void> bootstrap(FutureOr Function() builder) async {
       runApp(MultiBlocProvider(providers: AppProviders.providers, child: await builder()));
     },
     (error, stack) {
-      debugPrint("Error in bootstrap");
+      debugPrint("Error in bootstrap===>$error");
     },
   );
 }
