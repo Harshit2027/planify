@@ -9,7 +9,7 @@ class SqlHelper {
   SqlHelper._();
 
   String databaseName = 'product';
-  static const String tableName = 'todos';
+  static const String tableName = 'product_table';
 
   Database? db;
 
@@ -27,7 +27,9 @@ class SqlHelper {
         title TEXT,
         description TEXT,
         price REAL,
+        rating REAL,
         isFavorite INTEGER,
+        thumbnail TEXT,
         createdAt TEXT
       )
     ''';
@@ -60,7 +62,7 @@ class SqlHelper {
   Future<void> insertProductList(List<ProductModel> productList) async {
     var database = await SqlHelper.helper.initializeDatabase();
     for (ProductModel productModel in productList) {
-      await database.insert(tableName, productModel.toJson(),conflictAlgorithm: .replace);
+      await database.insert(tableName, productModel.toJson(),conflictAlgorithm: ConflictAlgorithm.replace);
     }
   }
 

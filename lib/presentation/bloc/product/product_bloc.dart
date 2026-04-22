@@ -16,6 +16,14 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   }
 
   Future<void> _onLoadProduct(LoadProductEvent event, Emitter<ProductState> emit) async {
+    if (!event.isLoadMore && state.productList.isEmpty) {
+      final productList = await SqlHelper.helper.getProductList();
+      if (productList.isNotEmpty) emit(state.copyWith(productList: productList));
+      print("productList====>${productList}");
+      if (productList.isNotEmpty) return;
+    }
+
+    print("apiCall==========================>");
 
     if (state.isLoadMore) return;
     emit(state.copyWith(isLoadMore: event.isLoadMore));
@@ -23,20 +31,25 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     query["limit"] = 10;
     query["skip"] = state.productList.length;
     emit(state.copyWith(isLoading: true));
-    final response = await DioService.instance.get('${baseUrl}products', queryParams: query);
+    final response = await DioService.instance.get('products', queryParams: query);
     final data = response.data["products"];
     List<ProductModel> responseProductList = data.map<ProductModel>((e) => ProductModel.fromJson(e)).toList();
 
+    print("firstModel===>${responseProductList.first.toJson()}");
+
+    await SqlHelper.helper.insertProductList(responseProductList);
+
     List<ProductModel> productList = [...state.productList, ...responseProductList];
-    emit(state.copyWith(productList: productList,isLoadMore: false,hasReachedMax: responseProductList.isEmpty,isLoading: false));
+    emit(state.copyWith(productList: productList, isLoadMore: false, hasReachedMax: responseProductList.isEmpty, isLoading: false));
   }
 
   Future<void> _onRefresh(RefreshEvent event, Emitter<ProductState> emit) async {
+    await SqlHelper.helper.deleteDB();
+
     // emit(state.copyWith(productList: [],isLoadMore: false,hasReachedMax: false));
 
     // same as
     emit(const ProductState());
-    await SqlHelper.helper.deleteDB();
     add(LoadProductEvent());
   }
 }
