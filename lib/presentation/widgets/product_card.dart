@@ -21,7 +21,7 @@ class ProductCard extends StatelessWidget {
             child: CachedNetworkImage(
               imageUrl: (productModel?.thumbnail ?? ''),
               fit: BoxFit.cover,
-              placeholder: (context, url) => SizedBox.square(dimension:30,child: CircularProgressIndicator()),
+              placeholder: (context, url) => Center(child: SizedBox.square(dimension:30,child: CircularProgressIndicator())),
             ),
           ),
           Align(alignment: .center,child: Text(productModel?.title ?? '',textAlign: .center,)),
