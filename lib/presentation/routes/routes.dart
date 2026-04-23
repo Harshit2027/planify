@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:planify/presentation/bloc/login/login_bloc.dart';
 import 'package:planify/presentation/bloc/product/product_bloc.dart';
+import 'package:planify/presentation/bloc/register/register_bloc.dart';
 import 'package:planify/presentation/pages/login_page.dart';
 import 'package:planify/presentation/pages/product_page.dart';
+import 'package:planify/presentation/pages/register_page.dart';
 
 class AppRouteGenerator {
   AppRouteGenerator();
@@ -13,6 +15,14 @@ class AppRouteGenerator {
       case LoginPage.routeName:
         return MaterialPageRoute(
           builder: (_) => BlocProvider(create: (_) => LoginBloc(LoginState()), child: LoginPage()),
+          settings: settings,
+        );
+      case RegisterPage.routeName:
+        return MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (_) => RegisterBloc(RegisterState()),
+            child: RegisterPage(),
+          ),
           settings: settings,
         );
       case ProductPage.routeName:
