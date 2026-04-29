@@ -1,15 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:planify/data/datasource/local/auth_local_datasource.dart';
-import 'package:planify/data/models/user_model.dart';
-import 'package:planify/data/datasource/remote/product_remote_datasource.dart';
+import 'package:planify/data/repository/auth_repository.dart';
 
 part 'login_event.dart';
 part 'login_state.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
-  LoginBloc(super.initialState) {
+  final AuthRepository authRepository;
+
+  LoginBloc(super.initialState, {required this.authRepository}) {
     on<LoginSubmitEvent>(_onLoginSubmit);
   }
 
@@ -19,7 +19,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   ) async {
     emit(state.copyWith(status: LoginStatus.loading, message: null));
     try {
-      final credential = await FirebaseHelper.helper.login(
+      final credential = await authRepository.login(
         email: event.email,
         password: event.password,
       );
@@ -34,14 +34,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         return;
       }
 
-      final token = await user.getIdToken() ?? '';
-      await AuthLocalDatasource.instance.saveLoginCredential(
-        UserModel(
-          uid: user.uid,
-          email: user.email ?? event.email,
-          token: token,
-        ),
-      );
+      await authRepository.saveUserLogin(user, event.email);
 
       emit(
         state.copyWith(

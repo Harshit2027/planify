@@ -6,6 +6,8 @@ import 'package:planify/data/datasource/local/auth_local_datasource.dart';
 import 'package:planify/presentation/bloc/login/login_bloc.dart';
 import 'package:planify/presentation/bloc/product/product_bloc.dart';
 import 'package:planify/presentation/routes/routes.dart';
+import 'package:planify/data/repository/auth_repository.dart';
+import 'package:planify/data/repository/product_repository.dart';
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -23,12 +25,18 @@ class MyApp extends StatelessWidget {
           }
           if (snapshot.data ?? false) {
             return BlocProvider(
-              create: (_) => ProductBloc(ProductState()),
+              create: (context) => ProductBloc(
+                ProductState(),
+                productRepository: context.read<ProductRepository>(),
+              ),
               child: ProductPage(),
             );
           }
           return BlocProvider(
-            create: (_) => LoginBloc(LoginState()),
+            create: (context) => LoginBloc(
+              LoginState(),
+              authRepository: context.read<AuthRepository>(),
+            ),
             child: LoginPage(),
           );
         },

@@ -4,15 +4,17 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:planify/core/network/dio_service.dart';
-import 'package:planify/data/datasource/local/product_local_datasource.dart';
 import 'package:planify/data/models/product_model.dart';
+import 'package:planify/data/repository/product_repository.dart';
 
 part 'product_event.dart';
 
 part 'product_state.dart';
 
 class ProductBloc extends Bloc<ProductEvent, ProductState> {
-  ProductBloc(super.initialState) {
+  final ProductRepository productRepository;
+
+  ProductBloc(super.initialState, {required this.productRepository}) {
     on<LoadProductEvent>(_onLoadProduct);
     on<RefreshEvent>(_onRefresh);
     on<SearchEvent>(_onSearch);
@@ -20,7 +22,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
 
   Future<void> _onLoadProduct(LoadProductEvent event, Emitter<ProductState> emit) async {
     if (!event.isLoadMore && state.productList.isEmpty) {
-      final productList = await SqlHelper.helper.getProductList();
+      final productList = await productRepository.getProductList();
       if (productList.isNotEmpty) emit(state.copyWith(productList: productList));
       print("productList====>${productList}");
       if (productList.isNotEmpty) return;
@@ -40,14 +42,14 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
 
     print("firstModel===>${responseProductList.first.toJson()}");
 
-    await SqlHelper.helper.insertProductList(responseProductList);
+    await productRepository.insertProductList(responseProductList);
 
     List<ProductModel> productList = [...state.productList, ...responseProductList];
     emit(state.copyWith(productList: productList, isLoadMore: false, hasReachedMax: responseProductList.isEmpty, isLoading: false));
   }
 
   Future<void> _onRefresh(RefreshEvent event, Emitter<ProductState> emit) async {
-    await SqlHelper.helper.deleteDB();
+    await productRepository.deleteDB();
 
     // emit(state.copyWith(productList: [],isLoadMore: false,hasReachedMax: false));
 
