@@ -1,3 +1,4 @@
+import 'package:injectable/injectable.dart';
 import 'package:planify/data/datasource/local/product_local_datasource.dart';
 import 'package:planify/data/models/product_model.dart';
 
@@ -7,6 +8,7 @@ abstract class ProductRepository {
   Future<void> deleteDB();
 }
 
+@LazySingleton(as: ProductRepository)
 class ProductRepositoryImpl implements ProductRepository {
   final SqlHelper sqlHelper;
 

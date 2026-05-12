@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:planify/core/di/dependency.dart';
 import 'package:planify/data/datasource/local/auth_local_datasource.dart';
 import 'package:planify/data/datasource/remote/product_remote_datasource.dart';
 import 'package:planify/presentation/bloc/product/product_bloc.dart';
@@ -48,8 +49,8 @@ class _ProductPageState extends State<ProductPage> {
     if (_isLoggingOut) return;
     setState(() => _isLoggingOut = true);
     try {
-      await FirebaseHelper.helper.logout();
-      await AuthLocalDatasource.instance.clearLoginCredential();
+      await Dependency.instance.get<FirebaseHelper>().logout();
+      await Dependency.instance.get<AuthLocalDatasource>().clearLoginCredential();
       if (!mounted) return;
       Navigator.of(
         context,

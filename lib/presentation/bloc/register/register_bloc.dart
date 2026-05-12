@@ -1,16 +1,18 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:planify/data/datasource/local/auth_local_datasource.dart';
-import 'package:planify/data/models/user_model.dart';
-import 'package:planify/data/datasource/remote/product_remote_datasource.dart';
+import 'package:injectable/injectable.dart';
+import 'package:planify/data/repository/auth_repository.dart';
 
 part 'register_event.dart';
 
 part 'register_state.dart';
 
+@injectable
 class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
-  RegisterBloc(super.initialState) {
+  final AuthRepository authRepository;
+
+  RegisterBloc({required this.authRepository}) : super(RegisterState()) {
     on<RegisterSubmitEvent>(_onRegisterSubmit);
   }
 
@@ -20,7 +22,7 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
   ) async {
     emit(state.copyWith(status: RegisterStatus.loading, message: null));
     try {
-      final credential = await FirebaseHelper.helper.register(
+      final credential = await authRepository.login(
         email: event.email,
         password: event.password,
       );
@@ -36,14 +38,7 @@ class RegisterBloc extends Bloc<RegisterEvent, RegisterState> {
         return;
       }
 
-      final token = await user.getIdToken() ?? '';
-      await AuthLocalDatasource.instance.saveLoginCredential(
-        UserModel(
-          uid: user.uid,
-          email: user.email ?? event.email,
-          token: token,
-        ),
-      );
+      await authRepository.saveUserLogin(user, event.email);
 
       emit(
         state.copyWith(

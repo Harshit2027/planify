@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:injectable/injectable.dart';
 import 'package:planify/core/network/dio_service.dart';
 import 'package:planify/data/models/product_model.dart';
 import 'package:planify/data/repository/product_repository.dart';
@@ -11,10 +12,11 @@ part 'product_event.dart';
 
 part 'product_state.dart';
 
+@injectable
 class ProductBloc extends Bloc<ProductEvent, ProductState> {
   final ProductRepository productRepository;
 
-  ProductBloc(super.initialState, {required this.productRepository}) {
+  ProductBloc({required this.productRepository}) : super(const ProductState()) {
     on<LoadProductEvent>(_onLoadProduct);
     on<RefreshEvent>(_onRefresh);
     on<SearchEvent>(_onSearch);

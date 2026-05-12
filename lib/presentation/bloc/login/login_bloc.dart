@@ -1,15 +1,17 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:injectable/injectable.dart';
 import 'package:planify/data/repository/auth_repository.dart';
 
 part 'login_event.dart';
 part 'login_state.dart';
 
+@injectable
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
   final AuthRepository authRepository;
 
-  LoginBloc(super.initialState, {required this.authRepository}) {
+  LoginBloc({required this.authRepository}) : super(LoginState()) {
     on<LoginSubmitEvent>(_onLoginSubmit);
   }
 

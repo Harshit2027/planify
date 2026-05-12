@@ -1,25 +1,27 @@
+import 'package:injectable/injectable.dart';
 import 'package:planify/data/datasource/local/app_prefs.dart';
 import 'package:planify/data/models/user_model.dart';
 
+@lazySingleton
 class AuthLocalDatasource {
-  AuthLocalDatasource._();
+  final AppPrefs appPrefs;
 
-  static final AuthLocalDatasource instance = AuthLocalDatasource._();
+  AuthLocalDatasource(this.appPrefs);
 
   Future<void> saveLoginCredential(UserModel user) async {
-    await AppPrefs.instance.setIsLoggedIn(true);
-    await AppPrefs.instance.setUser(user);
+    await appPrefs.setIsLoggedIn(true);
+    await appPrefs.setUser(user);
   }
 
   Future<bool> hasSavedLogin() async {
-    return AppPrefs.instance.isLoggedIn;
+    return appPrefs.isLoggedIn;
   }
 
   UserModel? getSavedUser() {
-    return AppPrefs.instance.user;
+    return appPrefs.user;
   }
 
   Future<void> clearLoginCredential() async {
-    await AppPrefs.instance.clearAuth();
+    await appPrefs.clearAuth();
   }
 }

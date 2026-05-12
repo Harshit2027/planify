@@ -1,27 +1,17 @@
 import 'dart:convert';
 
+import 'package:injectable/injectable.dart';
 import 'package:planify/data/models/user_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+@lazySingleton
 class AppPrefs {
-  AppPrefs._(this.prefs);
   final SharedPreferences prefs;
+
+  AppPrefs(this.prefs);
 
   static const String _isLoggedInKey = 'is_logged_in';
   static const String _userModelKey = 'user_model';
-
-  static AppPrefs? _instance;
-  static AppPrefs get instance {
-    final value = _instance;
-    if (value == null) {
-      throw StateError('AppPrefs is not initialized');
-    }
-    return value;
-  }
-
-  static void init(SharedPreferences prefs) {
-    _instance = AppPrefs._(prefs);
-  }
 
   Future<void> setJsonData(String key, Map<String, dynamic>? json) async {
     if (json == null || json.isEmpty) {
