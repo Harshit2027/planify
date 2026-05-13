@@ -7,8 +7,10 @@ class AuthLocalDatasource {
   static final AuthLocalDatasource instance = AuthLocalDatasource._();
 
   Future<void> saveLoginCredential(UserModel user) async {
-    await AppPrefs.instance.setIsLoggedIn(true);
-    await AppPrefs.instance.setUser(user);
+    // await AppPrefs.instance.setIsLoggedIn(true);
+    // await AppPrefs.instance.setUser(user);
+    AppPrefs.instance.isLoggedIn=true;
+    AppPrefs.instance.user=user;
   }
 
   Future<bool> hasSavedLogin() async {

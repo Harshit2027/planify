@@ -31,7 +31,7 @@ class _ProductPageState extends State<ProductPage> {
     final state = context.read<ProductBloc>().state;
     if (_scrollController.position.pixels ==
             _scrollController.position.maxScrollExtent &&
-        !state.isLoadMore &&
+        !state.isLoadingMore &&
         !state.hasReachedMax) {
       context.read<ProductBloc>().add(LoadProductEvent(isLoadMore: true));
     }
@@ -48,7 +48,7 @@ class _ProductPageState extends State<ProductPage> {
     if (_isLoggingOut) return;
     setState(() => _isLoggingOut = true);
     try {
-      await FirebaseHelper.helper.logout();
+      await FirebaseService.instance.logout();
       await AuthLocalDatasource.instance.clearLoginCredential();
       if (!mounted) return;
       Navigator.of(
@@ -94,7 +94,7 @@ class _ProductPageState extends State<ProductPage> {
                   context.read<ProductBloc>().add(RefreshEvent()),
               child: Stack(
                 children: [
-                  if (state.isLoading && !state.isLoadMore) ...[
+                  if (state.isLoading && !state.isLoadingMore) ...[
                     Center(child: CircularProgressIndicator()),
                   ] else ...[
                     Column(
@@ -146,7 +146,7 @@ class _ProductPageState extends State<ProductPage> {
                       ],
                     ),
                   ],
-                  if (state.isLoadMore && !state.hasReachedMax) ...[
+                  if (state.isLoadingMore && !state.hasReachedMax) ...[
                     Positioned(
                       bottom: 0,
                       left: 0,

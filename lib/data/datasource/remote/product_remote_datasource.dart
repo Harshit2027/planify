@@ -2,10 +2,10 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:planify/firebase_options.dart';
 
-class FirebaseHelper {
-  static FirebaseHelper helper = FirebaseHelper._();
+class FirebaseService {
+  static FirebaseService instance = FirebaseService._();
 
-  FirebaseHelper._();
+  FirebaseService._();
 
   Future<void> initializeApp() async {
     await Firebase.initializeApp(

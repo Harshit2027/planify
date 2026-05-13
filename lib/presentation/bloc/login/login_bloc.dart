@@ -4,12 +4,14 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:planify/data/datasource/local/auth_local_datasource.dart';
 import 'package:planify/data/models/user_model.dart';
 import 'package:planify/data/datasource/remote/product_remote_datasource.dart';
+import 'package:planify/data/repository/auth_repository.dart';
 
 part 'login_event.dart';
 part 'login_state.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
-  LoginBloc(super.initialState) {
+  final AuthRepository _authRepository;
+  LoginBloc(this._authRepository): super(const LoginState()) {
     on<LoginSubmitEvent>(_onLoginSubmit);
   }
 
@@ -19,29 +21,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   ) async {
     emit(state.copyWith(status: LoginStatus.loading, message: null));
     try {
-      final credential = await FirebaseHelper.helper.login(
-        email: event.email,
-        password: event.password,
-      );
-      final user = credential.user;
-      if (user == null) {
-        emit(
-          state.copyWith(
-            status: LoginStatus.error,
-            message: 'Unable to login. Please try again.',
-          ),
-        );
-        return;
-      }
-
-      final token = await user.getIdToken() ?? '';
-      await AuthLocalDatasource.instance.saveLoginCredential(
-        UserModel(
-          uid: user.uid,
-          email: user.email ?? event.email,
-          token: token,
-        ),
-      );
+      await _authRepository.login(email: event.email, password: event.password);
 
       emit(
         state.copyWith(

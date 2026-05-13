@@ -6,48 +6,73 @@ import 'package:flutter/cupertino.dart';
 import 'package:planify/core/network/dio_service.dart';
 import 'package:planify/data/datasource/local/product_local_datasource.dart';
 import 'package:planify/data/models/product_model.dart';
+import 'package:planify/data/repository/product_repository.dart';
 
 part 'product_event.dart';
 
 part 'product_state.dart';
 
 class ProductBloc extends Bloc<ProductEvent, ProductState> {
-  ProductBloc(super.initialState) {
+  final ProductRepository repository;
+
+  ProductBloc(this.repository) : super(const ProductState()) {
     on<LoadProductEvent>(_onLoadProduct);
     on<RefreshEvent>(_onRefresh);
     on<SearchEvent>(_onSearch);
   }
 
   Future<void> _onLoadProduct(LoadProductEvent event, Emitter<ProductState> emit) async {
-    if (!event.isLoadMore && state.productList.isEmpty) {
-      final productList = await SqlHelper.helper.getProductList();
-      if (productList.isNotEmpty) emit(state.copyWith(productList: productList));
-      print("productList====>${productList}");
-      if (productList.isNotEmpty) return;
+    try {
+      /// Prevent multiple pagination calls
+      if (state.isLoadingMore) return;
+
+      /// STEP 1 → Load local data instantly
+      if (!event.isLoadMore && state.productList.isEmpty) {
+        final localProducts = await repository.getLocalProducts();
+
+        if (localProducts.isNotEmpty) {
+          emit(state.copyWith(productList: localProducts, isLoading: false));
+
+          debugPrint("Loaded products from local database");
+        }
+      }
+
+      /// STEP 2 → Start loader
+      emit(state.copyWith(isLoadingMore: event.isLoadMore, isLoading: true, errorMessage: null));
+
+      /// STEP 3 → API query
+      Map<String, dynamic> query = {"limit": 10, "skip": event.isLoadMore ? state.productList.length : 0};
+
+      /// STEP 4 → Fetch remote products
+      final responseProducts = await repository.getProducts(query: query);
+
+      /// STEP 5 → Save fresh products locally
+      if (!event.isLoadMore) {
+        await repository.clearProducts();
+      }
+
+      await repository.saveProductsToLocal(responseProducts);
+
+      /// STEP 6 → Merge products properly
+      List<ProductModel> updatedProducts;
+
+      if (event.isLoadMore) {
+        /// Pagination → append
+        updatedProducts = [...state.productList, ...responseProducts];
+      } else {
+        /// Fresh API → replace
+        updatedProducts = responseProducts;
+      }
+
+      /// STEP 7 → Emit final state
+      emit(state.copyWith(productList: updatedProducts, isLoadingMore: false, isLoading: false, hasReachedMax: responseProducts.isEmpty));
+    } catch (e) {
+      emit(state.copyWith(isLoadingMore: false, isLoading: false, errorMessage: e.toString()));
     }
-
-    print("apiCall==========================>");
-
-    if (state.isLoadMore) return;
-    emit(state.copyWith(isLoadMore: event.isLoadMore));
-    Map<String, dynamic> query = {};
-    query["limit"] = 10;
-    query["skip"] = state.productList.length;
-    emit(state.copyWith(isLoading: true));
-    final response = await DioService.instance.get('products', queryParams: query);
-    final data = response.data["products"];
-    List<ProductModel> responseProductList = data.map<ProductModel>((e) => ProductModel.fromJson(e)).toList();
-
-    print("firstModel===>${responseProductList.first.toJson()}");
-
-    await SqlHelper.helper.insertProductList(responseProductList);
-
-    List<ProductModel> productList = [...state.productList, ...responseProductList];
-    emit(state.copyWith(productList: productList, isLoadMore: false, hasReachedMax: responseProductList.isEmpty, isLoading: false));
   }
 
   Future<void> _onRefresh(RefreshEvent event, Emitter<ProductState> emit) async {
-    await SqlHelper.helper.deleteDB();
+    await DatabaseService.instance.deleteDB();
 
     // emit(state.copyWith(productList: [],isLoadMore: false,hasReachedMax: false));
 

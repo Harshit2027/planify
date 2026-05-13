@@ -41,14 +41,22 @@ class AppPrefs {
     return null;
   }
 
-  Future<void> setIsLoggedIn(bool isLoggedIn) async {
-    await prefs.setBool(_isLoggedInKey, isLoggedIn);
+  // Future<void> setIsLoggedIn(bool isLoggedIn) async {
+  //   await prefs.setBool(_isLoggedInKey, isLoggedIn);
+  // }
+
+  set isLoggedIn(bool isLoggedIn) {
+    prefs.setBool(_isLoggedInKey, isLoggedIn);
   }
 
   bool get isLoggedIn => prefs.getBool(_isLoggedInKey) ?? false;
 
-  Future<void> setUser(UserModel? user) async {
-    await setJsonData(_userModelKey, user?.toJson());
+  // Future<void> setUser(UserModel? user) async {
+  //   await setJsonData(_userModelKey, user?.toJson());
+  // }
+
+  set user(UserModel? user) {
+   setJsonData(_userModelKey, user?.toJson());
   }
 
   UserModel? get user {
