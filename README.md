@@ -2,6 +2,15 @@
 
 A new Flutter project.
 
+## Firebase setup
+- firebase logout if exist
+- firebase login
+- firebase login:use<harshit.r@elaunchinfotech.in>
+- firebase login:list
+- firebase projects:list
+- dart pub global activate flutterfire_cli
+- flutterfire configure --project=onx-app-13324
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.
